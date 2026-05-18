@@ -69,6 +69,10 @@ video {
   width: 70%;
 }
 
+.home-button {
+  margin: 0 5px;
+}
+
 .home-page {
   display: flex;
   flex-direction: column;
@@ -97,8 +101,9 @@ video {
 }
 
 .home-page-content button {
-  padding: 15px;
+  padding: 20px;
   font-size: 2rem;
+  border-radius: 10px;
 }
 
 .shop-logo {
@@ -260,7 +265,7 @@ video {
 
 .tier-1 {
   top: 14.5%;
-  left: 5.5%;
+  left: 5%;
 }
 
 .tier-2 {
@@ -482,7 +487,7 @@ a {
 
 button {
   border-radius: 5px;
-  border: 1px solid transparent;
+  border: 2px solid transparent;
   padding: 0.6em 1.2em;
   font-size: 1em;
   font-weight: 500;
