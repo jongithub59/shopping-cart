@@ -21,7 +21,7 @@ function App() {
 
   // reworked app to fetch items once and organize them for the shop instead of fetching everytime we swap categories
   useEffect(() => {
-    fetch(`https://assets.deadlock-api.com/v2/items`) // fetch all items
+    fetch(`https://api.deadlock-api.com/v1/assets/items`) // fetch all items
       .then((response) => response.json())
       .then((response) =>
         response
