@@ -21,16 +21,25 @@ function App() {
 
   // reworked app to fetch items once and organize them for the shop instead of fetching everytime we swap categories
   useEffect(() => {
-    fetch(`https://api.deadlock-api.com/v1/assets/items`) // fetch all items
-      .then((response) => response.json())
-      .then((response) =>
-        response
-          .filter((item) => {
-            // only items that can be purchased in-game will be added to the array and exclude legendaries that are not in the normal mode
-            return item.shopable == true && item.cost !== 9999;
-          })
+    fetch("https://api.deadlock-api.com/v1/assets/items") // fetches all items from deadlock api
+      .then((response) => {
+        // check for 404 or 500 error then jsonify response to data
+        if (!response.ok) {
+          throw new Error(`HTTP error! Status: ${response.status}`);
+        }
+        return response.json();
+      })
+      .then((data) =>
+        data
+          .filter(
+            (item) =>
+              // filter for purchaseable items and exclude legendaries that cost 9999 souls
+              item.shopable === true &&
+              item.cost !== 9999 &&
+              item.class_name !== item.name, // this is for broker items (they use class_name as name) that broke the app because they were missing props below
+          )
           .map((item) => {
-            // find active/passive descriptions through the tooltip_sections array in th api
+            // find active/passive descriptions through the tooltip_sections array in the api
             // because the other descriptions props used before were not correctly labeled as active or passive.
             // these are actually correctly labeled for every item so displaying actives/passives is now very easy
             const passiveSection = item.tooltip_sections?.find(
@@ -41,6 +50,7 @@ function App() {
             const activeSection = item.tooltip_sections?.find(
               (section) => section.section_type === "active",
             );
+
             return {
               // creates and array of objects containing relevant info as props
               id: item.id,
@@ -51,22 +61,27 @@ function App() {
               cost: item.cost,
               image: item.shop_image,
               category: item.item_slot_type,
-              components: item.component_items,
+              components: item.component_items ?? [],
               isActive: item.is_active_item,
               isImbue: item.imbue,
               properties: item.properties,
-              desc: item.description.desc,
-              stats: item.upgrades[0].property_upgrades,
+              // Optional chaining acts as a safeguard in case those properties are null/undefined or if Valve adds items that break the app like the broker did
+              desc: item.description?.desc ?? "",
+              stats: item.upgrades?.[0]?.property_upgrades ?? [],
               passiveTooltip:
-                passiveSection?.section_attributes?.[0]?.loc_string,
-              activeTooltip: activeSection?.section_attributes?.[0]?.loc_string,
+                passiveSection?.section_attributes?.[0]?.loc_string ?? null,
+              activeTooltip:
+                activeSection?.section_attributes?.[0]?.loc_string ?? null,
             };
           }),
       )
       .then((response) => {
         setItems(response);
       })
-      .catch((error) => setError(error))
+      .catch((error) => {
+        console.error("Deadlock API fetch/parse error:", error);
+        setError(error);
+      })
       .finally(() => setIsLoading(false));
   }, []);
 
@@ -159,7 +174,7 @@ function App() {
     cleanCart();
   }, [cart]); // run cart checking whenever cart changes
 
-  if (error) return <p>A network error was encountered</p>;
+  if (error) return <p>A network error was encountered. {error.message}</p>;
 
   return (
     <>
